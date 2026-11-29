@@ -1,6 +1,9 @@
-# Network Health Checker
+# Dockerized Network Health Checker
 
-A small Python tool that reads hosts and TCP ports from YAML, then reports DNS resolution, ping reachability, and port status as JSON.
+A beginner-friendly Docker project: it packages a Python network health checker
+and its `ping` utility into a reproducible container. Give it a YAML list of
+hosts and TCP ports, and it reports DNS resolution, ping reachability, and port
+status as JSON.
 
 ## Features
 
@@ -11,12 +14,12 @@ A small Python tool that reads hosts and TCP ports from YAML, then reports DNS r
 - Timestamped JSON reports
 - Optional file logging
 - Cron-ready exit codes
+- Docker image with the app's Python and system dependencies
 
 ## Requirements
 
-- Python 3.9+
-- PyYAML
-- `ping` available on the system PATH
+- Docker Desktop or Docker Engine to run the container (recommended)
+- Python 3.9+ and `ping` to run the script directly without Docker
 
 ## Setup
 
@@ -76,14 +79,14 @@ Build the image from the project directory (the `.` means “use this directory
 as the build context”):
 
 ```bash
-docker build -t network-health-checker .
+docker build -t docker-network-health-checker .
 ```
 
 Run the image. The command is the default `CMD` from the Dockerfile, and the
 container prints its JSON report before exiting:
 
 ```bash
-docker run --rm network-health-checker
+docker run --rm docker-network-health-checker
 ```
 
 Containers are temporary, so files written only inside one disappear when it
@@ -94,7 +97,7 @@ macOS/Linux:
 
 ```bash
 mkdir -p reports
-docker run --rm -v "$(pwd)/reports:/reports" network-health-checker \
+docker run --rm -v "$(pwd)/reports:/reports" docker-network-health-checker \
   --output /reports/report.json --log /reports/network-health.log
 ```
 
@@ -102,7 +105,7 @@ Windows PowerShell:
 
 ```powershell
 New-Item -ItemType Directory -Force reports
-docker run --rm -v "${PWD}/reports:/reports" network-health-checker `
+docker run --rm -v "${PWD}/reports:/reports" docker-network-health-checker `
   --output /reports/report.json --log /reports/network-health.log
 ```
 
