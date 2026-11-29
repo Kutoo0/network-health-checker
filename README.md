@@ -67,6 +67,52 @@ python network_health_checker.py \
   --log network-health.log
 ```
 
+## Run with Docker
+
+Docker packages the Python app and its system dependency (`ping`) into an image.
+You need Docker Desktop or Docker Engine installed and running.
+
+Build the image from the project directory (the `.` means “use this directory
+as the build context”):
+
+```bash
+docker build -t network-health-checker .
+```
+
+Run the image. The command is the default `CMD` from the Dockerfile, and the
+container prints its JSON report before exiting:
+
+```bash
+docker run --rm network-health-checker
+```
+
+Containers are temporary, so files written only inside one disappear when it
+is removed. To keep a report on your computer, mount a local `reports` folder
+into the container and pass the checker its container-side path.
+
+macOS/Linux:
+
+```bash
+mkdir -p reports
+docker run --rm -v "$(pwd)/reports:/reports" network-health-checker \
+  --output /reports/report.json --log /reports/network-health.log
+```
+
+Windows PowerShell:
+
+```powershell
+New-Item -ItemType Directory -Force reports
+docker run --rm -v "${PWD}/reports:/reports" network-health-checker `
+  --output /reports/report.json --log /reports/network-health.log
+```
+
+The left side of `-v` is a folder on your computer; the right side is where
+that same folder appears inside the container. You can also override the
+image's default command by placing arguments after the image name, as above.
+
+To rebuild after changing the app or dependencies, run the `docker build`
+command again. Docker reuses unchanged build layers to make this faster.
+
 The script returns exit code `0` when all hosts are healthy and `1` when one or more hosts are unhealthy. Configuration errors return `2`.
 
 ## Cron Scheduling

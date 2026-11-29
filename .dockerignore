@@ -1,0 +1,8 @@
+.git
+.venv
+venv
+__pycache__
+*.py[cod]
+network-health.log
+report.json
+reports
